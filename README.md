@@ -4,7 +4,7 @@ My fun little spin on the classic game of Tic-Tac-Toe, with a cozy café twist!
 
 Instead of the usual X's and O's, you'll play as a cat barista serving cups of coffee while competing against a robot barista serving slices of cake. Challenge yourself with three difficulty levels, enjoy some background music, and see if you can outsmart your robotic rival!
 
-I created this game using Ruby and DragonRuby Game Toolkit as a CPSC 386 computer science project at California State University, Fullerton. It was an opportunity to combine programming, rule-based artificial intelligence, and creative game design while giving a familiar game a little more personality. ♡
+I created this game using Ruby and DragonRuby Game Toolkit as a CPSC 386 (Game Design) computer science project at California State University, Fullerton. It was an opportunity to combine programming, rule-based artificial intelligence, and creative game design while giving a familiar game a little more personality. ♡
 
 ![Catty Cafe starting screen: the Cat Barista and Robo Barista face off across an empty serving tray](screenshots/start.webp)
 

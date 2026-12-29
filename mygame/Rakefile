@@ -1,0 +1,49 @@
+require "rubocop/rake_task"
+
+ENGINE_DIR = File.expand_path("..", __dir__)
+GAME_DIR = File.basename(__dir__)
+HEADLESS = { "SDL_VIDEODRIVER" => "dummy", "SDL_AUDIODRIVER" => "dummy" }.freeze
+
+# The engine ships one binary per OS (dragonruby.macos, .linux, .exe).
+DRAGONRUBY =
+  case RbConfig::CONFIG["host_os"]
+  when /darwin/ then "./dragonruby.macos"
+  when /linux/ then "./dragonruby.linux"
+  when /mswin|mingw|cygwin/ then "dragonruby.exe"
+  else abort "Unsupported OS: #{RbConfig::CONFIG["host_os"]}"
+  end
+
+RuboCop::RakeTask.new(:lint) do |t|
+  t.patterns = ["app/**/*.rb", "Rakefile"]
+end
+
+# Runs one test file in its own headless engine and prints the results.
+# Returns a problem message, or nil when every test in the file passed.
+def run_dragonruby_tests(test_file)
+  command = [DRAGONRUBY, GAME_DIR, "--test", test_file, "--no-tick"]
+  output = Dir.chdir(ENGINE_DIR) { IO.popen(HEADLESS, command, err: %i[child out], &:read) }
+  # Skip the engine's start-up banner.
+  puts output[(output.index(/^.*--test switch found/) || 0)..]
+  $stdout.flush
+
+  # DragonRuby exits with 0 even when tests fail, so read its summary instead.
+  passed = output[/(\d+) test\(s\) passed/, 1]
+  failed = output[/(\d+) test\(s\) failed/, 1].to_i
+  return "#{test_file}: no tests ran" if passed.nil?
+
+  "#{test_file}: #{failed} test(s) failed" if failed.positive?
+end
+
+desc "Run DragonRuby tests headlessly"
+task :test do
+  test_files = Dir.glob("app/test_*.rb")
+  abort "No app/test_*.rb files found" if test_files.empty?
+
+  # Run every file before failing so all problems show up in one run.
+  problems = test_files.filter_map { |test_file| run_dragonruby_tests(test_file) }
+  abort "Test failures:\n  #{problems.join("\n  ")}" unless problems.empty?
+end
+
+task rubocop: :lint
+
+task default: %i[lint test]

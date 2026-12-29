@@ -1,2 +1,2 @@
 # Catty-Cafe
-A simple fun redesign of the classic game "tic-tac-toe"
+A cozy café-themed Tic-Tac-Toe game featuring a strategic AI opponent, built with Ruby and DragonRuby.
